@@ -109,12 +109,23 @@ function order(set, root) {
   up(root); P[root].children.forEach(down); IDS.forEach(i => down(i))
   return seq
 }
-function settle(set, root, sep, bounds) {
-  const layers = {}
-  order(set, root).forEach(i => (layers[gen[i]] ||= []).push(i))
+/* With gaps, unrelated neighbors get a small space and the two parents' sides a large one, in rows. */
+function settle(set, root, sep, bounds, gaps) {
+  const layers = {}, seq = order(set, root), rank = new Map(seq.map((i, n) => [i, n])), at = {}
+  seq.forEach(i => (layers[gen[i]] ||= []).push(i))
+  const space = (a, b) => gen[b] < gen[root] && rank.get(a) < rank.get(root) && rank.get(b) > rank.get(root) ? gaps[1] : gaps[0]
+  for (const k in layers) {
+    let row = 0, head
+    at[k] = layers[k].map((i, n) => {
+      const wed = n && P[i].partners.includes(head), kin = n && P[i].parents.some(x => P[head].parents.includes(x))
+      row += n ? 1 + (gaps && !wed && !kin ? space(head, i) : 0) : 0
+      if (!wed) head = i
+      return row
+    })
+  }
   const keys = Object.keys(layers).map(Number).sort((a, b) => a - b), y = {}
-  const widest = Math.max(...keys.map(k => layers[k].length))
-  for (const k of keys) layers[k].forEach((i, n) => y[i] = (n - (layers[k].length - 1) / 2) * sep)
+  const widest = Math.max(...keys.map(k => at[k].at(-1) + 1))
+  for (const k of keys) layers[k].forEach((i, n) => y[i] = (at[k][n] - at[k].at(-1) / 2) * sep)
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length
   const want = i => {
     const v = [], pa = P[i].parents.filter(x => set.has(x)), ch = P[i].children.filter(x => set.has(x)), pr = P[i].partners.filter(x => set.has(x))
@@ -125,13 +136,13 @@ function settle(set, root, sep, bounds) {
   }
   const lo = bounds ? bounds[0] : -Infinity, hi = bounds ? bounds[1] : Infinity
   for (let t = 0; t < 160; t++) for (const k of (t % 2 ? keys : [...keys].reverse())) {
-    const L = layers[k], blocks = []
+    const L = layers[k], A = at[k], blocks = []
     L.forEach((i, n) => {
-      blocks.push({ s: want(i) - n * sep, n: 1 })
+      blocks.push({ s: want(i) - A[n] * sep, n: 1 })
       while (blocks.length > 1 && blocks.at(-2).s / blocks.at(-2).n > blocks.at(-1).s / blocks.at(-1).n) { const b = blocks.pop(); blocks.at(-1).s += b.s; blocks.at(-1).n += b.n }
     })
     let n = 0
-    for (const b of blocks) for (let j = 0; j < b.n; j++, n++) y[L[n]] = Math.min(Math.max(b.s / b.n, lo), hi - (L.length - 1) * sep) + n * sep
+    for (const b of blocks) for (let j = 0; j < b.n; j++, n++) y[L[n]] = Math.min(Math.max(b.s / b.n, lo), hi - A.at(-1) * sep) + A[n] * sep
   }
   return { y, layers, keys, widest }
 }

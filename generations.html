@@ -71,14 +71,15 @@ const ctx = document.createElement('canvas').getContext('2d')
 const span = (i, size, dates) => { ctx.font = `${ancestors.has(i) ? 850 : 400} ${size}px Sofia`; let w = ctx.measureText((nd[i].classList.contains('wed') ? '+ ' : '') + P[i].name).width; if (dates && years(i)) { ctx.font = `400 ${size * .82}px Sofia`; w += ctx.measureText(years(i)).width + size * .45 } return w + 2 }
 const headName = g => g === 0 ? (S.set.has('@I51@') ? 'Dylan, cousins' : 'Dylan') : g === -1 ? 'Parents' : g === -2 ? 'Grandparents' : g === -3 ? 'Great-grandparents' : -g - 2 + '× great'
 
+const GAPS = [.6, 3]
 /* Wide screens: one column per generation, sized so everyone fits. */
 function columns() {
-  const H = stage.clientHeight - 44, { layers, keys, widest } = settle(S.set, S.root || ME, 10), W = stage.offsetWidth - 48 - (widest * 14 > H ? 12 : 0)
+  const H = stage.clientHeight - 44, { layers, keys, widest } = settle(S.set, S.root || ME, 10, null, GAPS), W = stage.offsetWidth - 48 - (widest * 14 > H ? 12 : 0)
   row = Math.min(34, Math.max(14, H / widest)); let dates = row > 21, cols, sum; fs = Math.min(24, row * .86)
   for (;; fs -= .25) { ctx.font = '750 15px Sofia'; cols = keys.map(k => Math.max(...layers[k].map(i => span(i, fs, dates)), S.set.size > 40 && k < -3 ? 0 : ctx.measureText(headName(k) + ' 99').width)); sum = cols.reduce((a, b) => a + b, 0); if (sum + (keys.length - 1) * 26 <= W || fs <= 11.5) { if (fs <= 14 && dates) { dates = false; fs = Math.min(24, row * .86); continue } break } }
   const gap = Math.min(110, Math.max(26, (W - sum) / Math.max(1, keys.length - 1))), h = Math.max(H, widest * row), used = sum + gap * (keys.length - 1)
   const tall = Math.min(h, Math.max(widest * row * 1.25, 200)), y0 = 36 + (h - tall) * .35
-  const { y } = settle(S.set, S.root || ME, row, [y0, y0 + tall - row]); let x = 24 + Math.max(0, (W - used) * .5); to = {}; heads = []
+  const { y } = settle(S.set, S.root || ME, row, [y0, y0 + tall - row], GAPS); let x = 24 + Math.max(0, (W - used) * .5); to = {}; heads = []
   keys.forEach((k, n) => { ctx.font = '750 15px Sofia'; const room = cols[n] + gap - 14 > ctx.measureText(headName(k) + ' 99').width; heads.push([x, 0, room ? headName(k) : headName(k).split(/[ ,]/)[0], room ? layers[k].length : '', cols[n]]); layers[k].forEach(i => to[i] = [x, y[i]]); x += cols[n] + gap })
   sheet.style.width = used > W + 1 ? used + 48 + 'px' : '100%'; sheet.style.height = h + 44 + 'px'; return dates
 }
