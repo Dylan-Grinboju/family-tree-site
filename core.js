@@ -215,13 +215,17 @@ function search(box, go) {
   input.addEventListener('blur', () => setTimeout(close, 100))
 }
 
-const tidy = v => v.replace(/\b([A-Z])([A-Z]{2})\b(?= \d{4})/g, (m, a, b) => a + b.toLowerCase()).replace(/^(ABT|BEF|AFT|EST|CAL) /, (m, a) => ({ ABT: 'about ', BEF: 'before ', AFT: 'after ', EST: 'about ', CAL: 'about ' })[a]).replace(' · ', ', ')
+const tidy = v => v.replace(/\b([A-Z])([A-Z]{2})\b(?= \d{4})/g, (m, a, b) => a + b.toLowerCase()).replace(/^(ABT|BEF|AFT|EST|CAL) /, (m, a) => ({ ABT: 'about ', BEF: 'before ', AFT: 'after ', EST: 'about ', CAL: 'about ' })[a]).replace(/^BET (.+) AND /, 'between $1 and ').replace(' · ', ', ')
 /* Person details, styled by each view */
 function details(id, rel = ME) {
   const p = P[id], chips = (label, ids) => ids.length ? `<dt>${label}</dt><dd>${ids.map(i => `<button class="who" data-go="${i}">${esc(P[i].name)}</button>`).join('')}</dd>` : ''
+  const link = ([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`
+  const face = p.photo ? `<img class="face" src="photos/${esc(p.photo.file)}" alt="${esc(p.name)}" width="96" height="120">` : ''
+  const credit = p.photo ? `<p class="credit">Photo: ${p.photo.url ? link([p.photo.credit, p.photo.url]) : esc(p.photo.credit)}</p>` : ''
+  const story = p.text ? `<div class="story">${p.text.map(t => `<p>${esc(t)}</p>`).join('')}${credit}</div>` : ''
   const facts = p.events.map(([l, v]) => `<li><b>${esc(l)}</b> ${esc(tidy(v))}</li>`).join('') + (p.aliases.length ? `<li><b>Also known as</b> ${p.aliases.map(esc).join(', ')}</li>` : '')
-  const refs = p.refs.map(k => { const [t, u] = SRC[k]; return `<li>${/^https:/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>` : esc(t)}</li>` }).join('')
-  return { kin: kin(rel, id), facts: facts ? `<ul class="facts">${facts}</ul>` : '',
+  const refs = p.refs.map(k => { const [t, u] = SRC[k]; return `<li>${/^https:/.test(u) ? link([t, u]) : esc(t)}</li>` }).join('') + (p.links || []).filter(l => !p.refs.some(k => SRC[k][1] === l[1])).map(l => `<li>${link(l)}</li>`).join('')
+  return { kin: kin(rel, id), facts: face + (facts ? `<ul class="facts">${facts}</ul>` : '') + story,
     links: `<dl class="links">${chips('Parents', p.parents)}${chips(p.partners.length > 1 ? 'Partners' : 'Partner', p.partners)}${chips('Children', p.children)}${chips('Siblings', p.siblings)}${chips('Half-siblings', p.half)}</dl>`,
     notes: (refs ? `<details><summary>Records</summary><ul>${refs}</ul></details>` : '') + ([ME, '@I2@', '@I4@', '@I25@'].includes(id) ? `<details lang="es"><summary>La Historia de Mi Apellido</summary>${ESSAY.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : '') }
 }
