@@ -12,7 +12,7 @@ try { again = !!sessionStorage.seen; sessionStorage.seen = 1 } catch {}
 const still = calm || again
 
 const LINES = [
-  ['Grinboju','@I25@'],['Safdie','@I27@'],['Grimberg','@I49@'],['Tolchinsky','@I55@'],
+  ['Grinboju','@I153@'],['Safdie','@I232@'],['Grimberg','@I49@'],['Tolchinsky','@I55@'],
   ['Siniansky','@I58@'],['Kushnir','@I76@'],['Kolton','@I91@'],['Katz','@I149@']
 ].map(([name, founder]) => ({ name, founder }))
 const founders = new Map(LINES.map((l, i) => [l.founder, i]))

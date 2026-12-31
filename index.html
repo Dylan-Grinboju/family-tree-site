@@ -166,7 +166,7 @@ function show(first) {
 }
 function tell() {
   const id = S.hub, d = details(id); map.classList.remove('dim')
-  $('h1').textContent = P[id].name; $('.rel').textContent = [d.kin, years(id), S.set.size === IDS.length ? '150 people in ' + depth + ' steps' : S.set.size + ' of ' + IDS.length + ' people'].filter(Boolean).join(', ')
+  $('h1').textContent = P[id].name; $('.rel').textContent = [d.kin, years(id), S.set.size === IDS.length ? IDS.length + ' people in ' + depth + ' steps' : S.set.size + ' of ' + IDS.length + ' people'].filter(Boolean).join(', ')
   $('#card').innerHTML = d.facts + d.links + d.notes; $('#card').scrollTop = 0
   document.querySelectorAll('#bar button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.dir === S.dir); b.disabled = b.dataset.dir === 'up' && !P[id].parents.length || b.dataset.dir === 'down' && !P[id].children.length })
   $('#trail').innerHTML = S.trail.slice(-3).map((t, n, a) => `<button data-back="${S.trail.length - a.length + n}">${n === a.length - 1 ? 'Back to ' : ''}${esc(P[t[0]].name)}</button>`).join('')
