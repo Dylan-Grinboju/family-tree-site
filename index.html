@@ -44,6 +44,7 @@ h1{font-size:clamp(30px,3.4vw,46px);line-height:.98;letter-spacing:-.035em;margi
 .views a{display:grid;place-items:center;min-height:36px;padding:0 14px;border-radius:18px;color:var(--soft);text-decoration:none;transition:background .25s,color .25s}.views a:hover{color:#fff;background:var(--g)}.views [aria-current]{background:#fff!important;color:var(--deep)!important;font-weight:700}
 #card{position:absolute;left:24px;bottom:24px;width:310px;max-height:min(46%,400px);overflow:auto;background:#fff;color:var(--deep);border-radius:20px;padding:18px 20px;box-shadow:0 14px 40px #0b144a66;scrollbar-width:thin;scrollbar-color:#b9c4f5 transparent}
 .facts{list-style:none;padding:0;margin:0 0 4px}.facts li{margin:3px 0}
+.face{float:left;width:96px;height:120px;object-fit:cover;border-radius:12px;margin:2px 14px 8px 0}.story{clear:both;padding-top:4px}.story p{margin:8px 0}.story .credit{font-size:13px;color:#4c5aa8}
 .links{margin:0}.links dt{font-size:14px;margin-top:10px;color:#4c5aa8}.links dd{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:5px}
 .who{background:#e3e8ff;border-radius:16px;padding:4px 12px;min-height:32px;text-align:left;font-size:15px;transition:background .2s}.who:hover{background:var(--sun)}
 details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:700;padding:6px 0}details ul{padding-left:18px}a{color:#22359b;overflow-wrap:anywhere}
@@ -54,6 +55,7 @@ details{margin-top:12px;font-size:15px}summary{cursor:pointer;font-weight:700;pa
 #zoom button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center}#zoom button:hover{background:var(--g)}
 svg.ic{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:1180px){#card{max-height:150px}#bar{left:auto;right:174px;translate:0 0}}
+@media(min-width:601px) and (max-width:1180px){#card:has(.story){max-height:230px}}
 @media(max-width:860px){#zoom{display:none}#bar{right:24px}.views{right:24px;top:76px}}
 @media(max-width:600px){
  .views{left:12px;right:12px;top:10px}.views a{flex:1;min-height:38px}
