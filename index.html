@@ -138,7 +138,7 @@ function families() {
     const t = el('text', { class: 'fam', x: best.x / k, y: (best.y + 7) / k, fill: `var(--l${n})`, 'data-id': LINES[n].founder }, g); t.textContent = LINES[n].name
   })
 }
-const pad = () => innerWidth <= 600 ? [196, 8, innerHeight * .26 + 74, 8] : innerWidth <= 1180 ? [96, 20, 90, 20] : [22, 26, 88, innerWidth > 1300 ? 300 : 120]
+const pad = () => innerWidth <= 600 ? [196, 8, innerHeight * .26 + 74, 8] : innerWidth <= 1180 ? [S.set.size > 40 ? 96 : 128, 20, 90, 20] : [S.set.size > 40 ? 22 : 78, 26, 88, innerWidth > 1300 ? 300 : 120]
 let edge = 1, view = [-1, -1, 1, 1]
 /* Fit the names, not only the dots. */
 function frame() {
