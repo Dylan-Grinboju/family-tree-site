@@ -1,4 +1,4 @@
-/* Shared by the three views: family data, kinship words, cuts, ordering and pan/zoom. */
+/* Family data, kinship, layout and profiles shared with the backup. */
 const RAW = window.FAMILY
 const P = RAW.people, SRC = RAW.sources, ESSAY = RAW.essay, ME = '@I1@', IDS = Object.keys(P)
 const $ = s => document.querySelector(s)
@@ -62,7 +62,6 @@ function cutSet(id, dir) {
   for (const k of [...s]) P[k].partners.forEach(o => s.add(o))
   return s
 }
-const bestDir = id => P[id].children.length ? 'down' : 'up'
 
 /* Kinship in words */
 const pick = (id, f, m, n) => P[id].sex === 'F' ? f : P[id].sex === 'M' ? m : n
@@ -197,41 +196,6 @@ function tween(ms, step, done) {
   requestAnimationFrame(f)
 }
 
-/* Pan and zoom */
-function panzoom(svg, g, { min = .08, max = 3, onchange } = {}) {
-  const v = { x: 0, y: 0, k: 1 }, pts = new Map(); let moved = 0, gap = 0, run = 0
-  const apply = () => { g.setAttribute('transform', `translate(${v.x} ${v.y}) scale(${v.k})`); svg.style.setProperty('--k', v.k); onchange && onchange(v) }
-  const zoomAt = (f, x, y) => { const k = Math.min(max, Math.max(min, v.k * f)); v.x = x - (x - v.x) * k / v.k; v.y = y - (y - v.y) * k / v.k; v.k = k; apply() }
-  const at = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
-  svg.addEventListener('wheel', e => { e.preventDefault(); run++; zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016)), ...at(e)) }, { passive: false })
-  svg.addEventListener('pointerdown', e => { pts.set(e.pointerId, at(e)); moved = 0; gap = 0; run++ })
-  addEventListener('pointermove', e => {
-    if (!pts.has(e.pointerId)) return
-    const p = at(e), o = pts.get(e.pointerId); pts.set(e.pointerId, p)
-    if (pts.size === 1) { v.x += p[0] - o[0]; v.y += p[1] - o[1]; moved += Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]); apply() }
-    else { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoomAt(d / gap, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); gap = d; moved = 99 }
-  })
-  const end = e => { pts.delete(e.pointerId); gap = 0 }
-  addEventListener('pointerup', end); addEventListener('pointercancel', end)
-  function fly(t, ms = 800) {
-    const o = { ...v }, id = ++run
-    if (calm || !ms || document.hidden) { Object.assign(v, t); apply(); return }
-    const t0 = performance.now()
-    const f = now => { if (id !== run) return; const q = Math.min(1, (now - t0) / ms), e = ease(q); v.k = o.k * Math.pow(t.k / o.k, e); v.x = o.x + (t.x - o.x) * e; v.y = o.y + (t.y - o.y) * e; apply(); q < 1 && requestAnimationFrame(f) }
-    requestAnimationFrame(f)
-  }
-  return {
-    v, fly, dragged: () => moved > 6,
-    fit([x0, y0, x1, y1], pad, ms, cap = 1.25, floor = 0) {
-      const w = svg.clientWidth - pad[1] - pad[3], h = svg.clientHeight - pad[0] - pad[2]
-      const k = Math.max(min, Math.min(cap, w / (x1 - x0), h / (y1 - y0)))
-      if (k < floor) return fly({ k: floor, x: pad[3] - (x0 + 120) * floor, y: pad[0] + (h - (y1 - y0) * floor) / 2 - y0 * floor }, ms)
-      fly({ k, x: pad[3] + (w - (x1 - x0) * k) / 2 - x0 * k, y: pad[0] + (h - (y1 - y0) * k) / 2 - y0 * k }, ms)
-    },
-    by(f) { const w = svg.clientWidth / 2, h = svg.clientHeight / 2, k = Math.min(max, Math.max(min, v.k * f)); fly({ k, x: w - (w - v.x) * k / v.k, y: h - (h - v.y) * k / v.k }, 260) }
-  }
-}
-
 /* Search */
 const plain = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 function search(box, go) {
@@ -247,7 +211,7 @@ function search(box, go) {
   input.addEventListener('keydown', e => {
     const o = [...list.querySelectorAll('[role=option]')]
     if (e.key === 'Escape') { input.value = ''; close() }
-    if (e.key === 'Enter' && o.length) take(o[Math.max(at, 0)].dataset.id)
+    if (e.key === 'Enter' && o.length) { e.preventDefault(); take(o[Math.max(at, 0)].dataset.id) }
     if (/^Arrow(Up|Down)$/.test(e.key) && o.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length; o.forEach((n, i) => n.setAttribute('aria-selected', i === at)) }
   })
   list.addEventListener('pointerdown', e => { const o = e.target.closest('[role=option]'); if (o) { e.preventDefault(); take(o.dataset.id) } })
@@ -269,11 +233,10 @@ function details(id, rel = ME) {
     notes: (refs ? `<details><summary>Records</summary><ul>${refs}</ul></details>` : '') + ([ME, '@I2@', '@I4@', '@I25@'].includes(id) ? `<details lang="es"><summary>La Historia de Mi Apellido</summary>${ESSAY.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : '') }
 }
 const readHash = () => { const m = location.hash.match(/^#(I\d+)(?:\/(all|near|down|up))?$/); return m && P['@' + m[1] + '@'] ? ['@' + m[1] + '@', m[2]] : null }
-/* The address holds the person and cut, so a link or a change of view keeps both.
-   Only Lines opens on everyone; the other views show a selected person's connection to Dylan. */
+/* Keep shared links and the backup on the same person or branch. */
 function writeHash(id, dir) {
   const hash = id ? '#' + id.replaceAll('@', '') + (dir ? '/' + dir : '') : ''
-  document.querySelectorAll('.views a').forEach(a => { a.href = a.dataset.view + (a.dataset.view === 'lines.html' ? hash.replace('/near', '/all') : hash.replace('/all', '/near')) })
+  document.querySelectorAll('.views a').forEach(a => { a.href = a.dataset.view + hash })
   try { history.replaceState(null, '', location.pathname + location.search + hash) } catch {}
 }
 addEventListener('hashchange', () => location.reload())
