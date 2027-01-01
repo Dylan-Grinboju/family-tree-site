@@ -135,7 +135,7 @@ function show(first, ms = 900) {
 }
 function trace(id) {
   document.querySelectorAll('.lit').forEach(n => n.classList.remove('lit')); sheet.classList.toggle('dim', !!id); if (!id) return
-  const lit = new Set([...cutSet(id, 'up'), ...cutSet(id, 'down')]); lit.forEach(i => nd[i].classList.add('lit')); edges.forEach(e => lit.has(e.p) && lit.has(e.c) && e.n.classList.add('lit'))
+  const lit = cutSet(id, 'up'); lit.forEach(i => nd[i].classList.add('lit')); edges.forEach(e => lit.has(e.p) && lit.has(e.c) && e.n.classList.add('lit'))
 }
 function select(id) {
   if (S.sel) nd[S.sel].classList.remove('sel'); S.sel = id; sync(); trace(id); pop.hidden = !id; if (!id) return
