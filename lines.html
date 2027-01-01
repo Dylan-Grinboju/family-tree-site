@@ -160,7 +160,7 @@ function draw() {
 const pad = () => { const w = innerWidth; return w <= 820 ? [168, 10, 76, 10] : [S.root ? 76 : 26, S.sel && w > 1100 ? 340 : 26, 26, 262] }
 function show(ms = 900, first) {
   S.set = cutSet(S.root, S.dir); target = layout(S.set, S.root)
-  const from = {}; for (const i of S.set) from[i] = first ? [0, target[ME][1]] : pos[i] || target[i]
+  const from = {}; for (const i of S.set) from[i] = pos[i] || target[i]
   const fresh = [...S.set].filter(i => !pos[i])
   IDS.forEach(i => { st[i].style.display = S.set.has(i) ? '' : 'none'; st[i].style.opacity = 1 })
   connect(); box = bounds(target, S.set); pz.fit(box, pad(), first ? 0 : ms, 1.25, S.set.size > 40 ? 0 : .82)
