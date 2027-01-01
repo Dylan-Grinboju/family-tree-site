@@ -25,18 +25,17 @@ h1{font-size:34px;font-weight:850;line-height:1;letter-spacing:-.02em;margin:0;w
 #stage{flex:1;position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #sheet{position:relative;min-height:100%}
 #sheet svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.ln{fill:none;stroke:var(--line);stroke-width:1.2;transition:stroke .25s,stroke-width .25s}.ln.lit{stroke:var(--hot);stroke-width:2.6}
+.ln{fill:none;stroke:var(--line);stroke-width:1.2;transition:stroke .25s,stroke-width .25s}
 .hd{position:absolute;top:0;font-weight:750;font-size:15px;white-space:nowrap;line-height:1.1;border-top:3px solid var(--ink);padding-top:5px;transition:opacity .4s}.hd small{font-weight:400;color:var(--soft);font-size:14px;margin-left:5px}
 .p{position:absolute;left:0;top:0;white-space:nowrap;line-height:1;text-align:left;font-weight:400;padding:0 3px;margin-left:-3px;display:flex;align-items:center;height:var(--row);font-size:var(--fs);transition:color .25s,background .2s,font-size .7s cubic-bezier(.16,1,.3,1)}
 .p.anc{font-weight:850}.p.wed{font-weight:330}.p.wed:before{content:"+";margin-right:.25em}
 .p small{font-weight:350;font-size:.82em;margin-left:.45em;color:var(--soft)}
 .p.possible{text-decoration:underline dashed 1px;text-underline-offset:3px}
 .p:hover{background:var(--ink);color:var(--hi)!important}.p:hover small{color:inherit}
-.dim .p:not(.lit){color:#6f8b74}.dim .p:not(.lit) small{color:inherit}.dim .p.lit{color:var(--hot)}.dim .ln:not(.lit){stroke:#bfd2bb}
+.dim .p:not(.lit){color:#6f8b74}.dim .p:not(.lit) small{color:inherit}.dim .ln:not(.lit){stroke:#bfd2bb}
 .p>button{display:flex;align-items:center;height:100%;text-align:left}
-.more{flex:none;justify-content:center;font-weight:750;font-size:max(11px,.68em);line-height:1;min-width:1.9em;height:auto!important;margin-left:.5em;padding:.28em .4em;border-radius:99px;background:var(--hi);color:var(--ink);transition:background .2s,color .2s;position:relative}.more:after{content:"";position:absolute;inset:-7px -6px}.p .more:hover{background:var(--hot);color:#fff}.more[aria-expanded=true]{background:var(--line)}
-.dim .p.top,.dim .p.here{background:var(--ink);color:var(--hi)}.dim .p.top small,.dim .p.here small{color:#b5d8b4}
-.ln.way{stroke-width:4}.ln.lit:not(.way){stroke-width:1.6}.ln.wedding{stroke-dasharray:2 7;stroke-linecap:round}
+.dim .p.lit{color:var(--ink)}.dim .p.lit.them{color:var(--hot)}.dim .p.top,.dim .p.here{background:var(--ink);color:var(--hi)}.dim .p.top small,.dim .p.here small{color:#b5d8b4}
+.ln.lit{stroke:#5d8468;stroke-width:1.6}.ln.lit.them{stroke:var(--hot)}.ln.lit.way{stroke:var(--ink);stroke-width:4}.ln.lit.way.them{stroke:var(--hot)}.ln.wedding{stroke-dasharray:2 7;stroke-linecap:round}
 .p.sel{background:var(--hot)!important;color:#fff!important;z-index:2}.p.sel small{color:#fff}
 #pop{position:absolute;box-shadow:0 14px 40px #12372a59;z-index:6;width:318px;max-height:min(460px,calc(100% - 24px));overflow:auto;background:var(--ink);color:var(--hi);padding:18px 20px;scrollbar-width:thin;scrollbar-color:#6b9a7a transparent}
 #pop[hidden]{display:none}#pop h2{font-size:29px;line-height:1;font-weight:850;letter-spacing:-.015em;margin:0 36px 5px 0;text-wrap:balance}#pop .rel{margin:0 0 12px;color:#b5d8b4}#pop .tie{margin:0 0 14px;font-size:18px;line-height:1.3;text-wrap:pretty}#pop .tie b{font-weight:800}
@@ -47,7 +46,7 @@ h1{font-size:34px;font-weight:850;line-height:1;letter-spacing:-.02em;margin:0;w
 .who{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6b9a7a;min-height:28px}.who:hover{text-decoration-color:currentColor}
 details{margin-top:10px}summary{cursor:pointer;font-weight:750;padding:4px 0}details ul{padding-left:18px}#pop a{color:var(--g);overflow-wrap:anywhere}#pop :focus-visible{outline-color:var(--g)}
 svg.ic{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
-footer{flex:none;padding:5px 24px 9px;color:var(--soft);font-size:15px;display:flex;gap:22px}footer b{color:var(--ink);font-weight:850}footer span{white-space:nowrap}footer .more{display:inline-block;margin:0 5px 0 0}footer .dark{background:var(--ink);color:var(--hi);padding:1px 5px}body:not(.near) .only{display:none}
+footer{flex:none;padding:5px 24px 9px;color:var(--soft);font-size:15px;display:flex;gap:22px}footer b{color:var(--ink);font-weight:850}footer span{white-space:nowrap}footer .dark{background:var(--ink);color:var(--hi);padding:1px 5px}footer .red{color:var(--hot)}body:not(.both) .pair,body.both .wedkey,body.near .wedkey{display:none}
 @media(max-width:1240px){#sub{display:none}}
 @media(max-width:1000px){header{flex-wrap:wrap}.find{margin-left:auto}}
 @media(max-width:720px){
@@ -58,34 +57,27 @@ footer{flex:none;padding:5px 24px 9px;color:var(--soft);font-size:15px;display:f
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<header><h1></h1><span id="sub"></span><div id="dirs"><button data-dir="down" hidden>Descendants</button><button data-dir="up" hidden>Ancestors</button><button data-dir="near">Direct line</button><button data-dir="all">Everyone</button></div>
+<header><h1></h1><span id="sub"></span><div id="dirs"><button data-dir="down" hidden>Descendants</button><button data-dir="up" hidden>Ancestors</button><button data-dir="near">Blood relatives</button><button data-dir="all">Everyone</button></div>
 <nav class="views" aria-label="View"><a href="generations.html" data-view="generations.html" aria-current="page">Generations</a><a href="route.html" data-view="route.html">Route</a><a href="lines.html" data-view="lines.html">Lines</a></nav>
 <div class="find"><input type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="Find a person" placeholder="Find a person" autocomplete="off"><div id="hits" role="listbox" hidden></div></div></header>
 <div id="stage"><div id="sheet"><svg aria-hidden="true"></svg></div></div><aside id="pop" hidden aria-label="Person"></aside>
-<footer><span><b>Bold</b> Dylan’s direct ancestors</span><span>+ Joined by marriage</span><span class="only"><i class="more" style="font-style:normal">+3</i>Open that branch</span><span><b class="dark">Dark</b> Dylan and shared ancestors</span><span style="text-decoration:underline dashed 1px;text-underline-offset:3px">Possible, not confirmed</span></footer>
+<footer><span><b>Bold</b> Dylan’s direct ancestors</span><span class="wedkey">+ Joined by marriage</span><span class="pair"><b class="dark">Dark</b> Dylan and the nearest shared ancestors</span><span class="pair"><b class="red">Red</b> Only on the other person’s side</span><span style="text-decoration:underline dashed 1px;text-underline-offset:3px">Possible, not confirmed</span></footer>
 <script src="data.js"></script>
 <script src="core.js"></script>
 <script>
 const stage = $('#stage'), sheet = $('#sheet'), svg = sheet.querySelector('svg'), pop = $('#pop')
 const sync = () => writeHash(S.root || S.sel, S.dir)
-const S = { root: null, dir: 'near', sel: null, set: new Set(), open: new Set() }
-/* The page opens on Dylan's direct line. Branches unfold one step at a time, and selecting
-   someone adds only the people between them and Dylan. */
+const S = { root: null, dir: 'near', sel: null, set: new Set() }
+/* The page opens on everyone who shares an ancestor with Dylan. Selecting anyone, from any list,
+   replaces it with both family trees: Dylan's ancestors, theirs, and the people joining the two. */
 const near = () => S.dir === 'near'
-function nearSet() {
-  const s = new Set(ancestors)
-  for (const o of S.open) [o, ...P[o].partners, ...P[o].children, ...P[o].parents].forEach(i => s.add(i))
-  if (S.sel) { const r = route(S.sel); [...r.steps.map(x => x.id), ...r.tops].forEach(i => s.add(i)) }
-  return s
-}
-/* Relatives one step away who are not shown. A couple's children count once, on the first parent shown. */
-const folded = i => [...P[i].children.filter(c => P[c].parents.find(p => S.set.has(p)) === i), ...P[i].partners, ...P[i].parents].filter(x => !S.set.has(x))
-const badge = i => !near() ? '' : folded(i).length ? '+' + folded(i).length : S.open.has(i) ? '−' : ''
+const kinfolk = new Set(IDS.filter(i => route(i).kind !== 'marriage'))
+const both = id => new Set([...ancestors, ...upMap(id).keys(), ...route(id).steps.map(s => s.id)])
 const nd = {}; let pos = {}, to = {}, wide = {}, edges = [], heads = [], row = 15, fs = 12, slim = false
 IDS.forEach(i => { const b = nd[i] = document.createElement('div'); b.dataset.id = i; b.className = 'p' + (ancestors.has(i) ? ' anc' : '') + (P[i].possible ? ' possible' : ''); b.innerHTML = `<button class="nm"><span>${esc(P[i].name)}</span></button>`; sheet.append(b) })
-const joined = (p, set) => !(near() && ancestors.has(p)) && p !== S.root && !founders.has(p) && !P[p].parents.some(x => set.has(x)) && P[p].partners.some(q => set.has(q) && (q === S.root || founders.has(q) || P[q].parents.some(x => set.has(x))))
+const joined = (p, set) => !S.sel && !(near() && ancestors.has(p)) && p !== S.root && !founders.has(p) && !P[p].parents.some(x => set.has(x)) && P[p].partners.some(q => set.has(q) && (q === S.root || founders.has(q) || P[q].parents.some(x => set.has(x))))
 const ctx = document.createElement('canvas').getContext('2d')
-const span = (i, size, dates) => { ctx.font = `${ancestors.has(i) ? 850 : 400} ${size}px Sofia`; let w = ctx.measureText((nd[i].classList.contains('wed') ? '+ ' : '') + P[i].name).width; if (dates && years(i)) { ctx.font = `400 ${size * .82}px Sofia`; w += ctx.measureText(years(i)).width + size * .45 } const g = badge(i); if (g) { const s = Math.max(11, size * .68); ctx.font = `750 ${s}px Sofia`; w += s * .5 + Math.max(s * 1.9, ctx.measureText(g).width + s * .8) } return w + 2 }
+const span = (i, size, dates) => { ctx.font = `${ancestors.has(i) ? 850 : 400} ${size}px Sofia`; let w = ctx.measureText((nd[i].classList.contains('wed') ? '+ ' : '') + P[i].name).width; if (dates && years(i)) { ctx.font = `400 ${size * .82}px Sofia`; w += ctx.measureText(years(i)).width + size * .45 } return w + 2 }
 const headName = g => g > 0 ? (g === 1 ? 'Next generation' : g + ' generations later') : g === 0 ? (S.set.has('@I51@') ? 'Dylan, cousins' : 'Dylan') : g === -1 ? 'Parents' : g === -2 ? 'Grandparents' : g === -3 ? 'Great-grandparents' : -g - 2 + '× great'
 
 const GAPS = [.6, 3]
@@ -93,7 +85,7 @@ const GAPS = [.6, 3]
 function columns() {
   const H = stage.clientHeight - 44, { layers, keys, widest } = settle(S.set, S.root || ME, 10, null, GAPS), W = stage.offsetWidth - 48 - (widest * 14 > H ? 12 : 0)
   row = Math.min(34, Math.max(14, H / widest)); let dates = row > 21, cols, sum; fs = Math.min(24, row * .86)
-  for (;; fs -= .25) { ctx.font = '750 15px Sofia'; cols = keys.map(k => Math.max(...layers[k].map(i => span(i, fs, dates)), S.set.size > 40 && k < -3 ? 0 : ctx.measureText(headName(k) + ' 99').width)); sum = cols.reduce((a, b) => a + b, 0); if (sum + (keys.length - 1) * (near() ? 40 : 26) <= W || fs <= 11.5) { if (fs <= 14 && dates) { dates = false; fs = Math.min(24, row * .86); continue } break } }
+  for (;; fs -= .25) { ctx.font = '750 15px Sofia'; cols = keys.map(k => Math.max(...layers[k].map(i => span(i, fs, dates)), S.set.size > 40 && k < -3 ? 0 : ctx.measureText(headName(k) + ' 99').width)); sum = cols.reduce((a, b) => a + b, 0); if (sum + (keys.length - 1) * (S.sel ? 40 : 26) <= W || fs <= 11.5) { if (fs <= 14 && dates) { dates = false; fs = Math.min(24, row * .86); continue } break } }
   const gap = Math.min(110, Math.max(26, (W - sum) / Math.max(1, keys.length - 1))), h = Math.max(H, widest * row), used = sum + gap * (keys.length - 1)
   const tall = Math.min(h, Math.max(widest * row * 1.25, 200)), y0 = 36 + (h - tall) * .35
   const { y } = settle(S.set, S.root || ME, row, [y0, y0 + tall - row], GAPS); let x = 24 + Math.max(0, (W - used) * .5); to = {}; heads = []
@@ -105,26 +97,22 @@ function outline() {
   row = 30; fs = 18; to = {}; heads = []; let y = 6
   const put = (i, n) => { to[i] = [16 + Math.min(n, 9) * 15, y]; y += row }
   const walk = (i, n, ok) => { if (to[i] || !ok(i)) return; put(i, n); P[i].partners.forEach(o => { if (!to[o] && ok(o) && joined(o, S.set)) put(o, n) }); P[i].children.forEach(c => walk(c, n + 1, ok)) }
-  if (near() && S.sel) {
+  if (S.sel) {
     heads.push([16, 2, 'How they connect', '']); y += 40
     const r = route(S.sel), g0 = Math.min(...r.steps.map(s => gen[s.id]))
     r.steps.forEach(s => { put(s.id, gen[s.id] - g0); if (r.tops.includes(s.id)) r.tops.forEach(t => to[t] || put(t, gen[t] - g0)) })
     S.set = new Set(Object.keys(to))
-  } else if (near()) {
-    const ok = i => S.set.has(i) && !ancestors.has(i);
-    (function climb(i, n) { if (to[i]) return; put(i, n); if (S.open.has(i)) [...P[i].partners, ...P[i].children].forEach(c => walk(c, n + 1, ok)); P[i].parents.forEach(p => climb(p, n + 1)) })(ME, 0)
-    S.set.forEach(i => walk(i, 1, ok))
   } else if (S.root) S.dir === 'up' ? (function climb(i, n) { if (to[i]) return; put(i, n); P[i].parents.forEach(p => climb(p, n + 1)) })(S.root, 0) : walk(S.root, 0, i => S.set.has(i))
   else LINES.forEach((l, n) => {
-    const mine = IDS.filter(i => line(i) === n); heads.push([16, y + 10, l.name, mine.length]); y += 50
-    const ok = i => line(i) === n; walk(l.founder, 0, ok); mine.forEach(i => { if (!to[i] && !joined(i, S.set) && !P[i].parents.some(ok)) walk(i, 0, ok) }); mine.forEach(i => to[i] || walk(i, 0, ok)); y += 14
+    const mine = IDS.filter(i => line(i) === n && S.set.has(i)); if (!mine.length) return; heads.push([16, y + 10, l.name, mine.length]); y += 50
+    const ok = i => line(i) === n && S.set.has(i); walk(l.founder, 0, ok); mine.forEach(i => { if (!to[i] && !joined(i, S.set) && !P[i].parents.some(ok)) walk(i, 0, ok) }); mine.forEach(i => to[i] || walk(i, 0, ok)); y += 14
   })
   sheet.style.width = '100%'; sheet.style.height = y + 40 + 'px'; return true
 }
 function wire() {
   edges = []
-  for (const c of S.set) { const pa = P[c].parents.filter(x => S.set.has(x)); let lead = pa.filter(p => !joined(p, S.set)); if (!lead.length) lead = pa.slice(0, 1); for (const p of lead) if (!slim || near() || (S.dir === 'up' && S.root) || (line(p) === line(c) || S.root)) edges.push({ p, c }) }
-  if (near() && S.sel) {
+  for (const c of S.set) { const pa = P[c].parents.filter(x => S.set.has(x)); let lead = pa.filter(p => !joined(p, S.set)); if (!lead.length) lead = pa.slice(0, 1); for (const p of lead) if (!slim || (S.dir === 'up' && S.root) || (line(p) === line(c) || S.root)) edges.push({ p, c }) }
+  if (S.sel) {
     const st = route(S.sel).steps, all = st.slice(1).map((s, n) => ({ p: st[n].id, c: s.id, wed: s.via === 'partner' }))
     edges = slim ? all : [...edges, ...all.filter(e => e.wed)]
   }
@@ -141,13 +129,12 @@ function draw() {
   }
 }
 function show(first, ms = 900) {
-  slim = innerWidth <= 720; S.set = near() ? nearSet() : cutSet(S.root, S.dir); pop.hidden = true; document.body.classList.toggle('near', near())
+  slim = innerWidth <= 720; S.set = S.sel ? both(S.sel) : near() ? new Set(kinfolk) : cutSet(S.root, S.dir); pop.hidden = true; document.body.className = S.sel ? 'both' : S.dir
   IDS.forEach(i => nd[i].classList.toggle('wed', !!joined(i, S.set)))
   const dates = slim ? outline() : columns()
   IDS.forEach(i => { nd[i].style.display = S.set.has(i) ? '' : 'none' })
   sheet.style.setProperty('--row', row + 'px'); sheet.style.setProperty('--fs', fs + 'px')
-  for (const i of S.set) { wide[i] = span(i, fs, dates); const s = nd[i].querySelector('small'); s && s.remove(); if (dates && years(i)) nd[i].firstChild.insertAdjacentHTML('beforeend', `<small>${years(i)}</small>`)
-    nd[i].querySelector('.more')?.remove(); const g = badge(i); if (g) { const t = g === '−' ? 'Fold the branch of ' : `Show ${folded(i).length} more from the branch of `; nd[i].insertAdjacentHTML('beforeend', `<button class="more" aria-expanded="${g === '−'}" aria-label="${esc(t + P[i].name)}">${g}</button>`) } }
+  for (const i of S.set) { wide[i] = span(i, fs, dates); const s = nd[i].querySelector('small'); s && s.remove(); if (dates && years(i)) nd[i].firstChild.insertAdjacentHTML('beforeend', `<small>${years(i)}</small>`) }
   sheet.querySelectorAll('.hd').forEach(n => n.remove())
   heads.forEach(([x, y, t, n, w]) => { const d = document.createElement('div'); d.className = 'hd'; d.style.cssText = `left:${x}px;top:${y}px;` + (w ? `width:${w}px` : ''); d.innerHTML = `${t}<small>${n}</small>`; sheet.append(d); calm || d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: first ? 0 : 250, fill: 'backwards' }) })
   wire()
@@ -162,37 +149,37 @@ function show(first, ms = 900) {
     fresh.forEach(i => calm || nd[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 300, fill: 'backwards' }))
     tween(ms, t => { for (const i of S.set) pos[i] = [from[i][0] + (to[i][0] - from[i][0]) * t, from[i][1] + (to[i][1] - from[i][1]) * t]; draw() })
   }
-  $('h1').textContent = near() ? 'Dylan’s direct line' : S.root ? P[S.root].name : 'Everyone'; $('#sub').textContent = near() || S.root ? `${S.set.size} of ${IDS.length} people` : `${IDS.length} people, ${heads.length} ${slim ? 'families' : 'generations'}`
-  document.querySelectorAll('#dirs button').forEach(b => { const k = b.dataset.dir, cutting = k === 'up' || k === 'down'; b.setAttribute('aria-pressed', k === S.dir); b.hidden = cutting && !S.root; if (cutting) b.disabled = S.root && !P[S.root][k === 'up' ? 'parents' : 'children'].length })
+  $('h1').textContent = S.sel ? S.sel === ME ? 'Dylan’s ancestors' : 'Dylan and ' + P[S.sel].name : near() ? 'Dylan’s blood relatives' : S.root ? P[S.root].name : 'Everyone'
+  $('#sub').textContent = S.sel || near() || S.root ? `${S.set.size} of ${IDS.length} people` : `${IDS.length} people, ${heads.length} ${slim ? 'families' : 'generations'}`
+  document.querySelectorAll('#dirs button').forEach(b => { const k = b.dataset.dir, cutting = k === 'up' || k === 'down'; b.setAttribute('aria-pressed', k === S.dir && !S.sel); b.hidden = cutting && !S.root; if (cutting) b.disabled = S.root && !P[S.root][k === 'up' ? 'parents' : 'children'].length })
   sync()
 }
-/* Light the person's ancestors and the whole way to Dylan, with Dylan and the shared ancestors in dark labels. */
+/* Dylan's tree in green, theirs in red, and a heavy line from each of them to where the trees meet. */
 function trace(id) {
-  document.querySelectorAll('.lit,.way,.top,.here').forEach(n => n.classList.remove('lit', 'way', 'top', 'here')); sheet.classList.toggle('dim', !!id); if (!id) return
-  const r = route(id), way = new Set([...r.steps.map(s => s.id), ...r.tops]), lit = new Set([...cutSet(id, 'up'), ...way])
-  lit.forEach(i => nd[i].classList.add('lit')); r.tops.forEach(i => i !== id && nd[i].classList.add('top')); nd[ME].classList.add('here')
-  edges.forEach(e => { if (!lit.has(e.p) || !lit.has(e.c)) return; e.n.classList.add('lit'); if (way.has(e.p) && way.has(e.c)) e.n.classList.add('way'); svg.append(e.n) })
+  document.querySelectorAll('.lit,.way,.top,.here,.them').forEach(n => n.classList.remove('lit', 'way', 'top', 'here', 'them')); sheet.classList.toggle('dim', !!id); if (!id) return
+  const r = route(id), way = new Set([...r.steps.map(s => s.id), ...r.tops]), lit = both(id)
+  lit.forEach(i => { nd[i].classList.add('lit'); nd[i].classList.toggle('them', !ancestors.has(i)) }); r.tops.forEach(i => i !== id && nd[i].classList.add('top')); nd[ME].classList.add('here')
+  edges.forEach(e => { if (!lit.has(e.p) || !lit.has(e.c)) return; const on = way.has(e.p) && way.has(e.c); e.n.classList.add('lit'); e.n.classList.toggle('way', on); e.n.classList.toggle('them', !ancestors.has(e.c) || !ancestors.has(e.p)); on && svg.append(e.n) })
 }
+let back
 function select(id) {
-  const was = S.sel; if (was) nd[was].classList.remove('sel'); S.sel = id; if (near() && was !== id) { show(); if (id && !slim) stage.scrollLeft = 9999 } sync(); trace(id); pop.hidden = !id; if (!id) return
+  const was = S.sel; if (was) nd[was].classList.remove('sel'); S.sel = id; if (id && !was) back = [stage.scrollLeft, stage.scrollTop]
+  if (was !== id) { show(); id ? slim || stage.scrollTo(9999, 0) : back && stage.scrollTo(...back) } sync(); trace(id); pop.hidden = !id; if (!id) return
   nd[id].classList.add('sel'); const d = details(id), n = k => cutSet(id, k).size, b = (k, t, ok) => `<button data-cut="${k}" ${ok ? '' : 'disabled'}>${t}<span>${ok ? n(k) + ' people' : 'none recorded'}</span></button>`
   pop.innerHTML = `<button class="shut" aria-label="Close"><svg class="ic" viewBox="0 0 18 18"><path d="m4 4 10 10M14 4 4 14"/></svg></button><h2>${esc(P[id].name)}</h2><p class="rel">${[[d.kin, years(id)].filter(Boolean).join(', '), P[id].countries.join(', ') || 'Country not recorded'].filter(Boolean).map(esc).join('<br>')}</p><p class="tie">${connection(id)}</p><div class="go">${b('down', 'Only descendants', P[id].children.length)}${b('up', 'Only ancestors', P[id].parents.length)}</div>${d.facts}${d.links}${d.notes}`
   const [x, y] = to[id], right = x + wide[id] + 16, v = [stage.scrollLeft, stage.scrollTop, stage.clientWidth, stage.clientHeight]
-  if (slim) { if (near()) sheet.style.height = Math.max(...[...S.set].map(i => to[i][1])) + row + pop.offsetHeight + 24 + 'px'; stage.scrollTo({ top: near() ? 0 : y - 90, behavior: calm ? 'auto' : 'smooth' }) }
+  if (slim) { sheet.style.height = Math.max(...[...S.set].map(i => to[i][1])) + row + pop.offsetHeight + 24 + 'px'; stage.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }) }
   else { if (y < v[1] || y > v[1] + v[3] - 30) stage.scrollTop = v[1] = Math.max(0, y - v[3] / 2)
-    /* Open where it hides the fewest people on this branch. */
+    /* Open where it hides the fewest people, and none of the connection. */
     const W = 318, H = pop.offsetHeight, top = stage.offsetTop, L = v[0], T = v[1], fit = q => Math.max(T + 8, Math.min(q, T + v[3] - H - 8)), ends = [L + 12, L + v[2] - W - 24]
     const spots = [right, x - W - 16, ...ends].filter(q => q >= L && q + W <= L + v[2]).flatMap(q => [y - 40, y + row + 10, y - H - 10, T + 8, T + v[3]].map(z => [q, fit(z)]))
-    const lit = [...sheet.querySelectorAll('.p.lit')].map(n => n.dataset.id).filter(i => S.set.has(i)), cost = ([q, z]) => lit.reduce((s, i) => s + (to[i][0] < q + W && to[i][0] + wide[i] > q && to[i][1] < z + H && to[i][1] + row > z ? (i === id ? 99 : 1) : 0), 0) * (near() ? 900 : 140) + Math.hypot(q - right, z - y)
+    const way = new Set([...route(id).steps.map(s => s.id), ...route(id).tops]), cost = ([q, z]) => [...S.set].reduce((s, i) => s + (to[i][0] < q + W && to[i][0] + wide[i] > q && to[i][1] < z + H && to[i][1] + row > z ? (i === id ? 9999 : way.has(i) ? 3000 : ancestors.has(i) ? 400 : 700) : 0), 0) + Math.hypot(q - right, z - y)
     const [q, z] = spots.sort((a, b) => cost(a) - cost(b))[0]; pop.style.left = q - L + 'px'; pop.style.top = z - T + top + 'px' }
   pop.scrollTop = 0; calm || pop.animate([{ opacity: 0, transform: slim ? 'translateY(40px)' : 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' })
 }
-function cut(id, dir) { if (S.sel) { nd[S.sel].classList.remove('sel'); S.sel = null; trace(null) } if (dir === 'all' || dir === 'near') { S.root = null; S.dir = dir } else { S.root = id; S.dir = dir } show(); stage.scrollTo(dir === 'all' ? 9999 : 0, 0) }
-function visit(id) { const go = () => select(id); if (!near() && !S.set.has(id)) { cut(null, 'near'); setTimeout(go, calm ? 0 : 950) } else go() }
-sheet.addEventListener('click', e => { const b = e.target.closest('.p')
-  if (e.target.closest('.more')) { const i = b.dataset.id; folded(i).length ? S.open.add(i) : S.open.delete(i); show(); if (S.sel) select(S.sel); nd[i].querySelector('.more')?.focus({ preventScroll: true }); return }
-  select(b && b.dataset.id !== S.sel ? b.dataset.id : null) })
-sheet.addEventListener('dblclick', e => { const b = e.target.closest('.p'); b && !near() && cut(b.dataset.id, bestDir(b.dataset.id)) })
+function cut(id, dir) { if (S.sel) { nd[S.sel].classList.remove('sel'); S.sel = null; trace(null) } back = null; if (dir === 'all' || dir === 'near') { S.root = null; S.dir = dir } else { S.root = id; S.dir = dir } show(); stage.scrollTo(dir === 'all' ? 9999 : 0, 0) }
+const visit = id => select(id)
+sheet.addEventListener('click', e => { const b = e.target.closest('.p'); select(b && b.dataset.id !== S.sel ? b.dataset.id : null) })
 sheet.addEventListener('pointerover', e => { if (S.sel || e.pointerType !== 'mouse') return; const b = e.target.closest('.p'); trace(b && b.dataset.id) })
 pop.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.go) visit(b.dataset.go); else if (b.dataset.cut) cut(S.sel, b.dataset.cut); else select(null) }
 $('#dirs').onclick = e => { const b = e.target.closest('button'); b && cut(S.root, b.dataset.dir) }
