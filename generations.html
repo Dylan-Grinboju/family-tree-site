@@ -67,10 +67,10 @@ const sync = () => writeHash(S.root || S.sel, S.root ? S.dir : 'all')
 const S = { root: null, dir: 'all', sel: null, set: new Set(IDS) }
 const nd = {}; let pos = {}, to = {}, wide = {}, edges = [], heads = [], row = 15, fs = 12, slim = false
 IDS.forEach(i => { const b = nd[i] = document.createElement('button'); b.dataset.id = i; b.className = 'p' + (ancestors.has(i) ? ' anc' : '') + (P[i].possible ? ' possible' : ''); b.innerHTML = `<span>${esc(P[i].name)}</span>`; sheet.append(b) })
-const joined = (p, set) => p !== S.root && (!founders.has(p) || p === '@I88@') && !P[p].parents.some(x => set.has(x)) && P[p].partners.some(q => set.has(q) && (q === S.root || founders.has(q) || P[q].parents.some(x => set.has(x))))
+const joined = (p, set) => p !== S.root && !founders.has(p) && !P[p].parents.some(x => set.has(x)) && P[p].partners.some(q => set.has(q) && (q === S.root || founders.has(q) || P[q].parents.some(x => set.has(x))))
 const ctx = document.createElement('canvas').getContext('2d')
 const span = (i, size, dates) => { ctx.font = `${ancestors.has(i) ? 850 : 400} ${size}px Sofia`; let w = ctx.measureText((nd[i].classList.contains('wed') ? '+ ' : '') + P[i].name).width; if (dates && years(i)) { ctx.font = `400 ${size * .82}px Sofia`; w += ctx.measureText(years(i)).width + size * .45 } return w + 2 }
-const headName = g => g === 0 ? (S.set.has('@I51@') ? 'Dylan, cousins' : 'Dylan') : g === -1 ? 'Parents' : g === -2 ? 'Grandparents' : g === -3 ? 'Great-grandparents' : -g - 2 + '× great'
+const headName = g => g > 0 ? (g === 1 ? 'Next generation' : g + ' generations later') : g === 0 ? (S.set.has('@I51@') ? 'Dylan, cousins' : 'Dylan') : g === -1 ? 'Parents' : g === -2 ? 'Grandparents' : g === -3 ? 'Great-grandparents' : -g - 2 + '× great'
 
 const GAPS = [.6, 3]
 /* Wide screens: one column per generation, sized so everyone fits. */
@@ -147,7 +147,7 @@ function select(id) {
     /* Open where it hides the fewest people on this branch. */
     const W = 318, H = pop.offsetHeight, top = stage.offsetTop, L = v[0], T = v[1], fit = q => Math.max(T + 8, Math.min(q, T + v[3] - H - 8)), ends = [L + 12, L + v[2] - W - 24]
     const spots = [right, x - W - 16, ...ends].filter(q => q >= L && q + W <= L + v[2]).flatMap(q => [y - 40, y + row + 10, y - H - 10, T + 8, T + v[3]].map(z => [q, fit(z)]))
-    const lit = [...sheet.querySelectorAll('.p.lit')].map(n => n.dataset.id), cost = ([q, z]) => lit.reduce((s, i) => s + (to[i][0] < q + W && to[i][0] + wide[i] > q && to[i][1] < z + H && to[i][1] + row > z ? (i === id ? 99 : 1) : 0), 0) * 140 + Math.hypot(q - right, z - y)
+    const lit = [...sheet.querySelectorAll('.p.lit')].map(n => n.dataset.id).filter(i => S.set.has(i)), cost = ([q, z]) => lit.reduce((s, i) => s + (to[i][0] < q + W && to[i][0] + wide[i] > q && to[i][1] < z + H && to[i][1] + row > z ? (i === id ? 99 : 1) : 0), 0) * 140 + Math.hypot(q - right, z - y)
     const [q, z] = spots.sort((a, b) => cost(a) - cost(b))[0]; pop.style.left = q - L + 'px'; pop.style.top = z - T + top + 'px' }
   pop.scrollTop = 0; calm || pop.animate([{ opacity: 0, transform: slim ? 'translateY(40px)' : 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' })
 }

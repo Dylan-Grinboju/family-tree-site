@@ -13,10 +13,9 @@ const still = calm || again
 
 const LINES = [
   ['Grinboju','@I153@'],['Safdie','@I232@'],['Grimberg','@I49@'],['Tolchinsky','@I55@'],
-  ['Siniansky','@I58@'],['Kushnir','@I76@'],['Kolton','@I91@'],['Katz','@I149@']
+  ['Siniansky','@I58@'],['Kushnir','@I76@'],['Kolton','@I486@'],['Katsevman','@I800@']
 ].map(([name, founder]) => ({ name, founder }))
 const founders = new Map(LINES.map((l, i) => [l.founder, i]))
-founders.set('@I88@', 7)
 const lineMemo = {}
 function line(id, seen = new Set()) {
   if (id in lineMemo) return lineMemo[id]
@@ -32,6 +31,16 @@ for (const q = [ME]; q.length;) {
     for (const o of P[k][f]) if (!(o in gen)) { gen[o] = gen[k] + d; q.push(o) }
 }
 IDS.forEach(i => line(i))
+/* A spouse’s parents may connect to a line only through their children.
+   Keep every existing assignment and fill the gaps from the nearest assigned relatives. */
+const assigned = IDS.filter(i => i in lineMemo)
+for (const i of assigned) {
+  for (const o of [...P[i].parents, ...P[i].partners, ...P[i].children]) {
+    if (o in lineMemo) continue
+    lineMemo[o] = lineMemo[i]
+    assigned.push(o)
+  }
+}
 const year = (id, type) => (P[id].events.find(e => e[0] === type)?.[1].match(/\b\d{4}\b/) || [])[0]
 function years(id) {
   const b = year(id, 'Born'), d = year(id, 'Died')
@@ -74,7 +83,7 @@ function blood(a, b) {
   }
   if (u === 1) return greats(d - 2) + pick(b, 'niece', 'nephew', 'niece or nephew')
   const deg = Math.min(u, d) - 1, rem = Math.abs(u - d)
-  return ORD[deg] + ' cousin' + (rem ? ', ' + (rem === 1 ? 'once' : rem === 2 ? 'twice' : rem + ' times') + ' removed' : '')
+  return (ORD[deg] || deg + 'th') + ' cousin' + (rem ? ', ' + (rem === 1 ? 'once' : rem === 2 ? 'twice' : rem + ' times') + ' removed' : '')
 }
 function kin(a, b) {
   const who = P[a].name.split(' ')[0] + '’s '

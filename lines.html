@@ -106,7 +106,7 @@ function cull() {
   const k = pz.v.k; if (k >= .72 || S.set.size <= 40) return
   const taken = [], hit = b => taken.some(a => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3])
   LINES.forEach(l => { const p = target[l.founder]; if (p && S.set.has(l.founder)) { const x = p[0] * k - 9, y = p[1] * k; taken.push([x - l.name.length * 10, y - 9, x, y + 6]) } })
-  for (const i of [...S.set].filter(i => ancestors.has(i)).sort((a, b) => gen[b] - gen[a] || ('@I88@' === a) - ('@I88@' === b))) {
+  for (const i of [...S.set].filter(i => ancestors.has(i)).sort((a, b) => gen[b] - gen[a])) {
     const x = target[i][0] * k, y = target[i][1] * k, b = [x, y - 15, x + P[i].name.length * 6.1, y - 4], no = i !== ME && (k < .25 || joined(i, S.set, S.root) || hit(b))
     st[i].classList.toggle('hush', !!no); no || taken.push(b)
   }
@@ -121,7 +121,7 @@ LINES.forEach((l, n) => { tags[n] = el('text', { class: 'tag', fill: `var(--l${n
 
 /* Someone who joined by marriage sits beside their partner; everyone else is on a line. */
 function joined(p, set, root) {
-  if (p === root || (founders.has(p) && p !== '@I88@')) return
+  if (p === root || founders.has(p)) return
   if (P[p].parents.some(x => set.has(x))) return
   return P[p].partners.find(q => set.has(q) && (q === root || founders.has(q) || P[q].parents.some(x => set.has(x))))
 }
