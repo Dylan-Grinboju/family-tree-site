@@ -140,7 +140,7 @@ function trace(id) {
 function select(id) {
   if (S.sel) nd[S.sel].classList.remove('sel'); S.sel = id; sync(); trace(id); pop.hidden = !id; if (!id) return
   nd[id].classList.add('sel'); const d = details(id), n = k => cutSet(id, k).size, b = (k, t, ok) => `<button data-cut="${k}" ${ok ? '' : 'disabled'}>${t}<span>${ok ? n(k) + ' people' : 'none recorded'}</span></button>`
-  pop.innerHTML = `<button class="shut" aria-label="Close"><svg class="ic" viewBox="0 0 18 18"><path d="m4 4 10 10M14 4 4 14"/></svg></button><h2>${esc(P[id].name)}</h2><p class="rel">${esc([d.kin, years(id)].filter(Boolean).join(', '))}</p><div class="go">${b('down', 'Only descendants', P[id].children.length)}${b('up', 'Only ancestors', P[id].parents.length)}</div>${d.facts}${d.links}${d.notes}`
+  pop.innerHTML = `<button class="shut" aria-label="Close"><svg class="ic" viewBox="0 0 18 18"><path d="m4 4 10 10M14 4 4 14"/></svg></button><h2>${esc(P[id].name)}</h2><p class="rel">${[[d.kin, years(id)].filter(Boolean).join(', '), P[id].countries.join(', ') || 'Country not recorded'].filter(Boolean).map(esc).join('<br>')}</p><div class="go">${b('down', 'Only descendants', P[id].children.length)}${b('up', 'Only ancestors', P[id].parents.length)}</div>${d.facts}${d.links}${d.notes}`
   const [x, y] = to[id], right = x + wide[id] + 16, v = [stage.scrollLeft, stage.scrollTop, stage.clientWidth, stage.clientHeight]
   if (slim) { stage.scrollTo({ top: y - 90, behavior: calm ? 'auto' : 'smooth' }) }
   else { if (y < v[1] || y > v[1] + v[3] - 30) stage.scrollTop = v[1] = Math.max(0, y - v[3] / 2)
