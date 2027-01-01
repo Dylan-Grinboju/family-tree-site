@@ -83,7 +83,7 @@ svg.ic{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none;str
 </style>
 <svg id="map" class="far" role="group" aria-label="Family map"><g id="w"><g id="paths"></g><g id="ties"></g><g id="tags"></g><g id="sts"></g></g></svg>
 <aside id="rail"><h1>Family tree</h1>
-<nav class="views" aria-label="View"><a href="index.html" data-view="index.html">Rings</a><a href="lines.html" data-view="lines.html" aria-current="page">Lines</a><a href="generations.html" data-view="generations.html">Generations</a></nav>
+<nav class="views" aria-label="View"><a href="generations.html" data-view="generations.html">Generations</a><a href="route.html" data-view="route.html">Route</a><a href="lines.html" data-view="lines.html" aria-current="page">Lines</a></nav>
 <div class="find"><input type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="Find a person" placeholder="Find a person" autocomplete="off"><div id="hits" role="listbox" hidden></div></div>
 <ul id="lines"></ul></aside>
 <div id="cut" hidden><b></b><button data-dir="down">Descendants</button><button data-dir="up">Ancestors</button><button data-dir="all">Show everyone</button></div>
@@ -216,7 +216,7 @@ map.addEventListener('keydown', e => { const g = e.target.closest('.st'); if (g 
 addEventListener('keydown', e => { if (e.target.closest('input')) return; if (e.key === 'Escape') S.sel ? select(null) : S.root && cut(null, 'all') })
 addEventListener('resize', () => pz.fit(box, pad(), 0))
 search($('.find'), visit)
-const h = readHash(); if (h && h[1] !== 'all') { S.root = h[0]; S.dir = h[1] || bestDir(h[0]) }
+const h = readHash(); if (h && h[1] !== 'all' && h[1] !== 'near') { S.root = h[0]; S.dir = h[1] || bestDir(h[0]) }
 show(900, true)
 if (h && !S.root) visit(h[0])
 </script>

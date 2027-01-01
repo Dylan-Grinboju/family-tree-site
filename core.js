@@ -97,6 +97,36 @@ function kin(a, b) {
   return 'Related by marriage'
 }
 
+/* How anyone connects to Dylan: through the nearest shared ancestors, or else through a marriage. */
+const routeMemo = {}
+function route(b) {
+  if (routeMemo[b]) return routeMemo[b]
+  const A = upMap(ME), B = upMap(b); let best, tops = []
+  for (const [k, u] of A) if (B.has(k)) { const s = u + B.get(k); if (best === undefined || s < best) { best = s; tops = [k] } else if (s === best) tops.push(k) }
+  if (tops.length) {
+    const t = tops[0]; tops = tops.filter(x => x === t || P[t].partners.includes(x) || P[x].children.some(c => P[t].children.includes(c)))
+    const climb = from => { const out = [from]; let k = from, n = upMap(from).get(t); while (k !== t) { k = P[k].parents.find(p => upMap(p).get(t) === n - 1); n--; out.push(k) } return out }
+    const steps = [...climb(ME).map((id, i) => ({ id, via: i ? 'parent' : 'start' })), ...climb(b).reverse().slice(1).map(id => ({ id, via: 'child' }))]
+    return routeMemo[b] = { steps, tops, joins: [], kind: b === ME ? 'self' : A.has(b) ? 'ancestor' : B.has(ME) ? 'descendant' : 'blood' }
+  }
+  const from = { [ME]: null }
+  for (const q = [ME]; q.length;) { const k = q.shift(); if (k === b) break; for (const [f, via] of [['parents', 'parent'], ['partners', 'partner'], ['children', 'child']]) for (const o of P[k][f]) if (!(o in from)) { from[o] = { k, via }; q.push(o) } }
+  const steps = []; for (let k = b; k; k = from[k]?.k) steps.unshift({ id: k, via: from[k]?.via || 'start' })
+  const joins = []
+  steps.forEach((s, i) => { if (s.via === 'partner') joins.push([steps[i - 1].id, s.id]); if (s.via === 'parent' && steps[i - 1].via === 'child') joins.push([steps[i - 2].id, s.id]) })
+  return routeMemo[b] = { steps, tops: [], joins, kind: 'marriage' }
+}
+const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1)
+const elders = n => n === 1 ? 'parents' : greats(n - 2) + 'grandparents'
+function connection(b, tag = 'b') {
+  const r = route(b), n = i => `<${tag}>${esc(P[i].name)}</${tag}>`, first = esc(P[b].name.split(' ')[0])
+  if (r.kind === 'self') return ''
+  if (r.kind === 'ancestor') return `Dylan descends directly from ${first}, ${r.steps.length - 1} ${r.steps.length === 2 ? 'generation' : 'generations'} up.`
+  if (r.kind === 'descendant') return `${first} descends from Dylan.`
+  if (r.kind === 'blood') { const u = upMap(ME).get(r.tops[0]); return `Dylan and ${first} both descend from ${and(r.tops.map(n))}, Dylan’s ${r.tops.length > 1 ? elders(u) : blood(ME, r.tops[0])}.` }
+  return `No shared ancestor on record. The families meet where ${and(r.joins.map(([x, y]) => n(x) + ' married ' + n(y)))}.`
+}
+
 /* Order people so that branches stay together, then settle each generation. */
 function order(set, root) {
   const seq = [], done = new Set()
@@ -167,7 +197,7 @@ function tween(ms, step, done) {
   requestAnimationFrame(f)
 }
 
-/* Pan and zoom for the two canvas designs */
+/* Pan and zoom */
 function panzoom(svg, g, { min = .08, max = 3, onchange } = {}) {
   const v = { x: 0, y: 0, k: 1 }, pts = new Map(); let moved = 0, gap = 0, run = 0
   const apply = () => { g.setAttribute('transform', `translate(${v.x} ${v.y}) scale(${v.k})`); svg.style.setProperty('--k', v.k); onchange && onchange(v) }
@@ -238,11 +268,12 @@ function details(id, rel = ME) {
     links: `<dl class="links">${chips('Parents', p.parents)}${chips(p.partners.length > 1 ? 'Partners' : 'Partner', p.partners)}${chips('Children', p.children)}${chips('Siblings', p.siblings)}${chips('Half-siblings', p.half)}</dl>`,
     notes: (refs ? `<details><summary>Records</summary><ul>${refs}</ul></details>` : '') + ([ME, '@I2@', '@I4@', '@I25@'].includes(id) ? `<details lang="es"><summary>La Historia de Mi Apellido</summary>${ESSAY.map(t => `<p>${esc(t)}</p>`).join('')}</details>` : '') }
 }
-const readHash = () => { const m = location.hash.match(/^#(I\d+)(?:\/(all|down|up))?$/); return m && P['@' + m[1] + '@'] ? ['@' + m[1] + '@', m[2]] : null }
-/* The address holds the person and cut, so a link or a change of view keeps both. */
+const readHash = () => { const m = location.hash.match(/^#(I\d+)(?:\/(all|near|down|up))?$/); return m && P['@' + m[1] + '@'] ? ['@' + m[1] + '@', m[2]] : null }
+/* The address holds the person and cut, so a link or a change of view keeps both.
+   Only Lines opens on everyone; the other views show a selected person's connection to Dylan. */
 function writeHash(id, dir) {
   const hash = id ? '#' + id.replaceAll('@', '') + (dir ? '/' + dir : '') : ''
-  document.querySelectorAll('.views a').forEach(a => { a.href = a.dataset.view + hash })
+  document.querySelectorAll('.views a').forEach(a => { a.href = a.dataset.view + (a.dataset.view === 'lines.html' ? hash.replace('/near', '/all') : hash.replace('/all', '/near')) })
   try { history.replaceState(null, '', location.pathname + location.search + hash) } catch {}
 }
 addEventListener('hashchange', () => location.reload())
