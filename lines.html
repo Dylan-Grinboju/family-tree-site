@@ -185,7 +185,7 @@ function trace(id) {
   map.classList.toggle('dim', !!id)
   document.querySelectorAll('.lit').forEach(n => n.classList.remove('lit'))
   if (!id) return
-  const lit = new Set([...cutSet(id, 'up'), ...cutSet(id, 'down')])
+  const lit = cutSet(id, 'up')
   lit.forEach(i => st[i].classList.add('lit'))
   edges.forEach(e => { if (lit.has(e.p) && lit.has(e.c)) { e.n.classList.add('lit'); $('#paths').append(e.n) } }); ties.forEach(t => lit.has(t[0]) && lit.has(t[1]) && t.n.classList.add('lit'))
 }
