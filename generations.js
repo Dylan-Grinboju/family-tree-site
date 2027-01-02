@@ -1,8 +1,22 @@
 const stage = $('#stage'), sheet = $('#sheet'), headings = $('#headings'), lines = $('#lines'), pop = $('#pop')
 const place = $('#place'), stories = $('#stories'), photos = $('#photos')
 const mobile = matchMedia('(max-width:720px)')
+const minCardWidth = 220
 const kinfolk = new Set(IDS.filter(i => route(i).kind !== 'marriage'))
-const both = id => new Set([...ancestors, ...upMap(id).keys(), ...route(id).steps.map(s => s.id)])
+function connectionSet(id) {
+  if (id === ME) return new Set(ancestors)
+  const {steps, tops} = route(id)
+  return new Set([...steps.map(s => s.id), ...tops])
+}
+
+// The route climbs to one shared ancestor and then descends. Show both
+// lines from the shared generation, keeping co-parents together at the start.
+function descent(id) {
+  const {steps, tops} = route(id)
+  const ids = steps.map(s => s.id), split = ids.indexOf(tops[0])
+  return [tops, ids.slice(0, split).reverse(), ids.slice(split + 1)]
+}
+const sharedTitle = tops => tops.length === 1 ? 'Shared ancestor' : 'Shared ancestors'
 const country = i => P[i].birthCountry || P[i].residenceCountry || 'Unknown'
 const cards = new Map()
 const S = {root:null, dir:'near', sel:null, set:new Set()}
@@ -93,6 +107,17 @@ function heading(title, count, x) {
 // Keep the direct line together at the opening position. Extend each generation
 // above and below it in family order, without inserting cousins between parents.
 function layout(root, row) {
+  if (S.sel && route(S.sel).kind === 'blood') {
+    const [tops, mine, theirs] = descent(S.sel)
+    const layers = {}, y = {}, start = gen[tops[0]]
+    layers[start] = tops
+    tops.forEach((i, n) => y[i] = (n - (tops.length - 1) / 2) * row)
+    for (const branch of [mine, theirs]) branch.forEach((i, n) => {
+      (layers[start + n + 1] ||= []).push(i)
+      y[i] = (branch === mine ? -.75 : .75) * row
+    })
+    return {layers, y, keys:Object.keys(layers).map(Number).sort((a,b) => a-b)}
+  }
   if (S.sel || S.root) return settle(S.set, root, row, null, [.22, .9])
   const {y} = settle(ancestors, ME, row, null, [.22, .35])
   const seq = order(S.set, ME), layers = {}, before = new Set(seq.slice(0, seq.indexOf(ME)))
@@ -126,7 +151,7 @@ function columns(root) {
   const {layers, keys, y} = layout(root, row)
   const min = Math.min(...Object.values(y)), height = Math.round(Math.max(...Object.values(y)) - min) + row
   const top = 48 + Math.max(0, (stage.clientHeight - 60 - height) / 2)
-  const width = Math.min(260, Math.max(220, Math.floor((stage.clientWidth - 48 + gap) / Math.min(keys.length, 5)) - gap))
+  const width = Math.min(260, Math.max(minCardWidth, Math.floor((stage.clientWidth - 48 + gap) / Math.min(keys.length, 5)) - gap))
   const used = keys.length * (width + gap) - gap
   let x = Math.max(24, (stage.clientWidth - used) / 2)
   sheet.style.setProperty('--width', width + 'px')
@@ -134,7 +159,9 @@ function columns(root) {
   sheet.style.height = height + 60 + 'px'
   const positions = {}
   for (const g of keys) {
-    headings.append(heading(headName(g), layers[g].length, x))
+    const shared = S.sel && route(S.sel).kind === 'blood' && g === keys[0]
+    headings.append(shared ? heading(sharedTitle(layers[g]), null, x)
+      : heading(headName(g), layers[g].length, x))
     for (const i of layers[g]) {
       const card = cards.get(i), v = Math.round(top + y[i] - min)
       card.style.transform = `translate(${x}px,${v}px)`
@@ -171,18 +198,26 @@ function columns(root) {
   }
 }
 
-// Phones use the same generation order. Selecting someone follows just the relationship path.
+// Rotate the two lines into columns when the generations won't fit across.
+function stackDescent([tops, mine, theirs]) {
+  sheet.removeAttribute('style')
+  sheet.append(heading(sharedTitle(tops)))
+  for (const i of tops) sheet.append(cards.get(i))
+  for (const branch of [mine, theirs]) {
+    const column = document.createElement('div')
+    column.className = 'descent'
+    column.append(heading('To ' + P[branch.at(-1)].name.split(' ')[0]))
+    for (const i of branch) column.append(cards.get(i))
+    sheet.append(column)
+  }
+  for (const i of S.set) cards.get(i).style.transform = ''
+}
+
 function outline(root) {
   sheet.removeAttribute('style')
-  if (S.sel) {
-    const r = route(S.sel), path = new Set()
-    for (const s of r.steps) {
-      path.add(s.id)
-      if (r.tops.includes(s.id)) r.tops.forEach(i => path.add(i))
-    }
-    S.set = path
+  if (S.sel && S.sel !== ME) {
     sheet.append(heading('How they connect'))
-    for (const i of path) sheet.append(cards.get(i))
+    for (const i of S.set) sheet.append(cards.get(i))
   } else {
     const groups = new Map()
     for (const i of order(S.set, root)) {
@@ -202,7 +237,7 @@ function trace(id) {
   sheet.querySelectorAll('.lit,.top,.here,.way,.them').forEach(n => n.classList.remove('lit','top','here','way','them'))
   sheet.classList.toggle('dim', !!id)
   if (!id) return
-  const r = route(id), way = new Set([...r.steps.map(s => s.id), ...r.tops]), lit = both(id)
+  const r = route(id), lit = connectionSet(id)
   for (const i of S.set) if (lit.has(i)) {
     const card = cards.get(i)
     card.classList.add('lit')
@@ -213,7 +248,7 @@ function trace(id) {
   for (const {p,c,path} of edges) if (lit.has(p) && lit.has(c)) {
     path.classList.add('lit')
     path.classList.toggle('them', !ancestors.has(c) || !ancestors.has(p))
-    if (way.has(p) && way.has(c)) { path.classList.add('way'); lines.append(path) }
+    if (id !== ME) { path.classList.add('way'); lines.append(path) }
   }
 }
 
@@ -232,7 +267,7 @@ function openProfile(id) {
 function render(animate = true) {
   const {sel, root, dir} = S
   trace(null)
-  S.set = sel ? both(sel) : dir === 'near' ? new Set(kinfolk) : cutSet(root, dir)
+  S.set = sel ? connectionSet(sel) : dir === 'near' ? new Set(kinfolk) : cutSet(root, dir)
   document.body.className = sel ? 'both' : dir
   $('h1').textContent = sel ? sel === ME ? 'Dylan’s ancestors' : 'Dylan and ' + P[sel].name
     : root ? P[root].name : dir === 'near' ? 'Dylan’s blood relatives' : 'Everyone'
@@ -255,13 +290,20 @@ function render(animate = true) {
     card.classList.toggle('sel', i === sel)
     card.getAnimations().forEach(a => a.cancel())
   }
-  if (mobile.matches) outline(root || ME)
+  const branches = sel && route(sel).kind === 'blood' && descent(sel)
+  const gap = parseFloat(getComputedStyle(sheet).getPropertyValue('--gap'))
+  const stacked = branches && (mobile.matches || stage.clientWidth < 48 + minCardWidth +
+    Math.max(branches[1].length, branches[2].length) * (minCardWidth + gap))
+  sheet.classList.toggle('stacked', !!stacked)
+  if (stacked) stackDescent(branches)
+  else if (mobile.matches) outline(root || ME)
   else columns(root || ME)
   $('#sub').textContent = `Generations · ${S.set.size} of ${IDS.length} people`
   writeHash(sel || root, sel ? 'near' : dir)
   filter()
   if (sel) trace(sel)
-  if (sel || !current) jumpTo(sel || root || ME)
+  if (stacked) stage.scrollTo(0, 0)
+  else if (sel || !current) jumpTo(sel || root || ME)
   if (!calm && animate) {
     let n = 0
     for (const card of sheet.querySelectorAll('.p')) {

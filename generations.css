@@ -145,4 +145,14 @@ body:not(.both) .pair,.both #wedkey,.near #wedkey{display:none}
 }
 @media(max-width:360px){#sheet{grid-template-columns:minmax(0,1fr)}.find{width:100%}}
 @media(max-height:480px){header{padding-top:5px}#sub,footer{display:none}#filters{padding-block:4px}main{flex-direction:row}#pop{width:44%;max-height:100%}}
+#sheet.stacked{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px;max-width:620px;margin:auto;padding:12px}
+.stacked :is(#headings,#lines){display:none}
+.stacked .hd{position:static;padding:0;text-align:center}
+.stacked>.hd,.stacked>.p:only-of-type{grid-column:1/-1}
+.stacked .p{position:relative;width:100%;height:auto;min-height:70px;padding:8px;gap:5px;justify-content:center}
+.stacked .meta{flex-wrap:wrap;row-gap:2px}
+.stacked .meta small{margin:0}
+.descent{display:flex;flex-direction:column;gap:16px}
+.descent .p+.p::before{content:"";position:absolute;bottom:100%;left:50%;height:17px;border-left:2px solid var(--ink)}
+.descent .p+.them::before{border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
